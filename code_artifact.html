@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة تقاسم الأرباح - نظام الوعاء الواحد (20 / 40 / 40)</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --me: #059669;
+      --me-light: #ecfdf5;
+      --me-border: #a7f3d0;
+      --partner: #2563eb;
+      --partner-light: #eff6ff;
+      --partner-border: #bfdbfe;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --amber-border: #fde68a;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --danger-border: #fecaca;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, 'Cairo', 'Tajawal', Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--navy);
+      color: #ffffff;
+      border-bottom: 1px solid var(--navy-light);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn-emerald {
+      background: #10b981;
+      color: #ffffff;
+    }
+    .btn-emerald:hover {
+      background: #059669;
+    }
+
+    .btn-blue {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-blue:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-dark {
+      background: var(--navy-light);
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    .btn-dark:hover {
+      background: #334155;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border-strong);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+    .btn-outline:hover {
+      background: #f8fafc;
+      border-color: var(--navy);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Print Header (hidden on screen) */
+    .print-header {
+      display: none;
+    }
+
+    /* Presets Bar */
+    .presets-section {
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .preset-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      box-shadow: var(--shadow);
+    }
+
+    .preset-card:hover {
+      border-color: var(--me);
+      transform: translateY(-1px);
+    }
+
+    .preset-card.active {
+      border-color: var(--me);
+      background: var(--me-light);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+    }
+
+    .preset-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .preset-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      gap: 6px;
+    }
+
+    .preset-badge {
+      background: #dcfce7;
+      color: #065f46;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Layout Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--bg);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Form Controls */
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus,
+    .select:focus {
+      border-color: var(--me);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+    }
+
+    .input-lg {
+      padding: 12px 14px;
+      padding-left: 48px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-width: 2px;
+    }
+
+    .input-with-unit {
+      padding-left: 46px;
+    }
+
+    .unit-tag {
+      position: absolute;
+      left: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .cost-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+
+    /* Tax Box */
+    .sub-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .sub-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Pillar Blocks */
+    .pillar-block {
+      padding-top: 16px;
+      margin-top: 16px;
+      border-top: 1px solid var(--bg);
+    }
+
+    .pillar-block:first-child {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: none;
+    }
+
+    .pillar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .pillar-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .weight-pill {
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Radio Segment (Client) */
+    .radio-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .radio-btn {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .radio-btn input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-btn span {
+      display: block;
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #475569;
+      background: #ffffff;
+      transition: all 0.15s ease;
+    }
+
+    .radio-btn input:checked + span.opt-partner {
+      background: var(--partner);
+      border-color: var(--partner);
+      color: #ffffff;
+    }
+
+    .radio-btn input:checked + span.opt-me {
+      background: var(--me);
+      border-color: var(--me);
+      color: #ffffff;
+    }
+
+    .radio-btn input:checked + span.opt-shared {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    /* Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      margin: 10px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--me);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--me);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .funding-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .funding-quick {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .funding-egp {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    /* Execution Radio Cards */
+    .exec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exec-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #ffffff;
+    }
+
+    .exec-option:hover {
+      background: #f8fafc;
+    }
+
+    .exec-option.selected-me {
+      border-color: var(--me);
+      background: var(--me-light);
+    }
+
+    .exec-option.selected-partner {
+      border-color: var(--partner);
+      background: var(--partner-light);
+    }
+
+    .exec-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .exec-right {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Collapsible Weights */
+    .collapse-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .collapse-toggle:hover {
+      color: var(--text);
+    }
+
+    .weights-panel {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .weights-panel.open {
+      display: block;
+    }
+
+    .weights-error {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--danger-light);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Alert Banner */
+    .alert-danger {
+      display: none;
+      background: var(--danger-light);
+      border: 2px solid var(--danger-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      color: #991b1b;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .alert-danger.show {
+      display: flex;
+    }
+
+    /* Summary KPI Banner */
+    .kpi-banner {
+      background: var(--navy);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .kpi-box.highlight {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: #34d399;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Party Profit Cards */
+    .party-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .party-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .party-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 5px;
+    }
+
+    .party-card.me-card {
+      border-color: var(--me-border);
+    }
+    .party-card.me-card::before {
+      background: var(--me);
+    }
+
+    .party-card.partner-card {
+      border-color: var(--partner-border);
+    }
+    .party-card.partner-card::before {
+      background: var(--partner);
+    }
+
+    .party-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .party-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .me-text { color: var(--me); }
+    .partner-text { color: var(--partner); }
+
+    .pct-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .pct-me {
+      background: var(--me-light);
+      color: var(--me);
+    }
+
+    .pct-partner {
+      background: var(--partner-light);
+      color: var(--partner);
+    }
+
+    .party-amount {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .party-amount small {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .party-breakdown {
+      border-top: 1px solid var(--bg);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.8rem;
+    }
+
+    .party-breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .party-breakdown-row strong {
+      color: var(--text);
+    }
+
+    /* Visual Charts Card */
+    .visuals-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin: 0 auto;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-center span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .donut-center strong {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .bar-block {
+      margin-bottom: 14px;
+    }
+
+    .bar-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .stacked-bar {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .seg-me { background: var(--me); }
+    .seg-partner { background: var(--partner); }
+    .seg-cost { background: #64748b; }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--bg);
+    }
+
+    thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 800;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    tfoot td {
+      background: #f8fafc;
+      font-weight: 800;
+      border-top: 2px solid var(--border-strong);
+      border-bottom: none;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    /* Settlement Box */
+    .settlement-card {
+      background: var(--amber-light);
+      border: 1.5px solid var(--amber-border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .settlement-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .settlement-box {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .settlement-box h4 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--bg);
+    }
+
+    .settle-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      color: #475569;
+    }
+
+    .settle-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1.5px dashed var(--border-strong);
+      color: var(--text);
+    }
+
+    .settlement-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #fde68a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--navy);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .presets-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .presets-grid,
+      .kpi-grid,
+      .party-grid,
+      .settlement-grid,
+      .form-grid-3,
+      .form-grid-2,
+      .visuals-grid {
+        grid-template-columns: 1fr;
+      }
+      .cost-row {
+        grid-template-columns: 1fr;
+      }
+      .header-inner {
+        padding: 12px 14px;
+      }
+      .container {
+        padding: 14px;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--navy);
+        padding-bottom: 12px;
+        margin-bottom: 18px;
+      }
+      .main-grid {
+        display: block;
+      }
+      .card, .party-card, .settlement-card, .kpi-banner {
+        box-shadow: none !important;
+        break-inside: avoid;
+        margin-bottom: 14px;
+      }
+      .kpi-banner {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1.5px solid #cbd5e1 !important;
+      }
+      .kpi-box {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .kpi-label {
+        color: #475569 !important;
+      }
+      .kpi-sub {
+        color: #059669 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="10" x2="8.01" y2="10"></line>
+            <line x1="12" y1="10" x2="12.01" y2="10"></line>
+            <line x1="16" y1="10" x2="16.01" y2="10"></line>
+            <line x1="8" y1="14" x2="8.01" y2="14"></line>
+            <line x1="12" y1="14" x2="12.01" y2="14"></line>
+            <line x1="16" y1="14" x2="16.01" y2="14"></line>
+            <line x1="8" y1="18" x2="12" y2="18"></line>
+            <line x1="16" y1="18" x2="16.01" y2="18"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>حاسبة تقاسم الأرباح</h1>
+          <p id="headerSubtitle">نظام الوعاء الواحد (20% عميل • 40% بضاعة • 40% تنفيذ وإشراف)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-emerald" onclick="copyWhatsAppSummary()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          نسخ للواتساب
+        </button>
+        <button type="button" class="btn btn-blue" onclick="window.print()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          طباعة / PDF
+        </button>
+        <button type="button" class="btn btn-dark" onclick="resetAll()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          إعادة ضبط
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Print-only Header -->
+    <div class="print-header">
+      <div>
+        <h2 style="font-size: 1.4rem; font-weight: 800;">تقرير تقاسم أرباح وتسوية مشروع</h2>
+        <p id="printSubtitle" style="font-size: 0.85rem; color: #475569;">نظام الوعاء الواحد (20% عميل • 40% بضاعة • 40% تنفيذ وإشراف)</p>
+      </div>
+      <div style="text-align: left; font-size: 0.85rem;">
+        <div id="printProjectTitle" style="font-weight: 800;">مشروع توريد وتركيب</div>
+        <div id="printDate" style="color: #64748b;"></div>
+      </div>
+    </div>
+
+    <!-- Quick Scenario Presets -->
+    <section class="presets-section no-print">
+      <div class="section-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        سيناريوهات سريعة جاهزة (اضغط للتطبيق الفوري):
+      </div>
+      <div class="presets-grid">
+        <button type="button" class="preset-card active" id="preset-1" onclick="applyPreset(1)">
+          <div class="preset-title">بضاعة 100% شريك + تنفيذك كامل</div>
+          <div class="preset-meta">
+            <span>العميل من الشريك</span>
+            <span class="preset-badge">40% لك / 60% له</span>
+          </div>
+        </button>
+        <button type="button" class="preset-card" id="preset-2" onclick="applyPreset(2)">
+          <div class="preset-title">بضاعة 100% شريك + إشراف مشترك ورجالتك</div>
+          <div class="preset-meta">
+            <span>العميل من الشريك</span>
+            <span class="preset-badge">30% لك / 70% له</span>
+          </div>
+        </button>
+        <button type="button" class="preset-card" id="preset-3" onclick="applyPreset(3)">
+          <div class="preset-title">بضاعة 50/50 + تنفيذك كامل</div>
+          <div class="preset-meta">
+            <span>تمويل بالنصف</span>
+            <span class="preset-badge">60% لك / 40% له</span>
+          </div>
+        </button>
+        <button type="button" class="preset-card" id="preset-4" onclick="applyPreset(4)">
+          <div class="preset-title">بضاعة 50/50 + إشراف مشترك ورجالتك</div>
+          <div class="preset-meta">
+            <span>تمويل بالنصف</span>
+            <span class="preset-badge">50% لك / 50% له</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Grid -->
+    <div class="main-grid">
+
+      <!-- Right Column: Inputs -->
+      <div class="col-stack no-print">
+
+        <!-- Card 1: Project & Parties -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-badge">1</span> بيانات المشروع والأطراف</h2>
+          </div>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="projectName">اسم المشروع</label>
+              <input type="text" id="projectName" class="input" value="مشروع توريد وتركيب" placeholder="مثال: توريد وتركيب كاميرات" />
+            </div>
+            <div class="field">
+              <label for="myName">اسمك</label>
+              <input type="text" id="myName" class="input" value="أنت" />
+            </div>
+            <div class="field">
+              <label for="partnerName">اسم الشريك</label>
+              <input type="text" id="partnerName" class="input" value="الشريك" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Financial Inputs -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-badge">2</span> البيانات المالية والتكاليف المباشرة</h2>
+          </div>
+
+          <div class="field">
+            <label for="contractValue">إجمالي قيمة العقد المحصّل من العميل</label>
+            <div class="input-wrap">
+              <input type="number" id="contractValue" class="input input-lg" value="120000" min="0" step="100" />
+              <span class="unit-tag">ج.م</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="goodsCost">تكلفة البضاعة جملة</label>
+            <div class="input-wrap">
+              <input type="number" id="goodsCost" class="input input-with-unit" value="75000" min="0" step="100" />
+              <span class="unit-tag">ج.م</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="cost-row">
+              <div>
+                <label for="laborCost">يوميات الفنيين والعمالة</label>
+                <div class="input-wrap">
+                  <input type="number" id="laborCost" class="input input-with-unit" value="8000" min="0" step="50" />
+                  <span class="unit-tag">ج.م</span>
+                </div>
+              </div>
+              <div>
+                <label for="laborPayer">من دفعها؟</label>
+                <select id="laborPayer" class="select">
+                  <option value="me" selected>أنت</option>
+                  <option value="partner">الشريك</option>
+                  <option value="shared">مناصفة (50/50)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="cost-row">
+              <div>
+                <label for="expensesCost">مصاريف تشغيل وانتقالات ومستهلكات</label>
+                <div class="input-wrap">
+                  <input type="number" id="expensesCost" class="input input-with-unit" value="2000" min="0" step="50" />
+                  <span class="unit-tag">ج.م</span>
+                </div>
+              </div>
+              <div>
+                <label for="expensesPayer">من دفعها؟</label>
+                <select id="expensesPayer" class="select">
+                  <option value="me" selected>أنت</option>
+                  <option value="partner">الشريك</option>
+                  <option value="shared">مناصفة (50/50)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Taxes / Invoice Cost -->
+          <div class="sub-box">
+            <div class="sub-box-head">
+              <label style="margin: 0; font-size: 0.82rem; font-weight: 800;">الضرائب وتكلفة الفاتورة</label>
+              <div class="segmented">
+                <button type="button" id="taxBtnAmount" class="active" onclick="setTaxMode('amount')">مبلغ ثابت (ج.م)</button>
+                <button type="button" id="taxBtnPercent" onclick="setTaxMode('percent')">نسبة من العقد (%)</button>
+              </div>
+            </div>
+
+            <div id="taxAmountWrap" class="input-wrap">
+              <input type="number" id="taxAmountInput" class="input input-with-unit" value="0" min="0" step="50" />
+              <span class="unit-tag">ج.م</span>
+            </div>
+
+            <div id="taxPercentWrap" class="hidden">
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <div class="input-wrap" style="flex: 1;">
+                  <input type="number" id="taxPercentInput" class="input input-with-unit" value="0" min="0" max="100" step="0.5" />
+                  <span class="unit-tag">%</span>
+                </div>
+                <button type="button" class="btn btn-outline" onclick="setQuickTax(0)">0%</button>
+                <button type="button" class="btn btn-outline" onclick="setQuickTax(14)">14%</button>
+              </div>
+              <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">
+                قيمة الضريبة المحسوبة تلقائياً: <strong id="computedTaxPreview" style="color: var(--text);">0 ج.م</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Roles & Weights -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-badge">3</span> توزيع الأدوار (الأركان الثلاثة)</h2>
+          </div>
+
+          <!-- Pillar 1: Client -->
+          <div class="pillar-block">
+            <div class="pillar-head">
+              <span class="pillar-title">1. جلب العميل والتعاقد</span>
+              <span class="weight-pill" id="pillClientW">20% من الربح</span>
+            </div>
+            <div class="radio-3">
+              <label class="radio-btn">
+                <input type="radio" name="clientRole" value="partner" checked />
+                <span class="opt-partner" id="lblClientPartner">الشريك</span>
+              </label>
+              <label class="radio-btn">
+                <input type="radio" name="clientRole" value="me" />
+                <span class="opt-me" id="lblClientMe">أنت</span>
+              </label>
+              <label class="radio-btn">
+                <input type="radio" name="clientRole" value="shared" />
+                <span class="opt-shared">مشترك 50/50</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Pillar 2: Goods Funding -->
+          <div class="pillar-block">
+            <div class="pillar-head">
+              <span class="pillar-title">2. تمويل البضاعة</span>
+              <span class="weight-pill" id="pillGoodsW">40% من الربح</span>
+            </div>
+            <div class="sub-box">
+              <div class="funding-stats">
+                <span class="me-text"><span class="dyn-me">أنت</span>: <span id="myFundingPct">0%</span></span>
+                <span class="partner-text"><span class="dyn-partner">الشريك</span>: <span id="partnerFundingPct">100%</span></span>
+              </div>
+              <input type="range" id="myFundingSlider" min="0" max="100" step="5" value="0" />
+              <div class="funding-quick">
+                <button type="button" class="btn btn-outline" onclick="setFunding(0)">الشريك 100%</button>
+                <button type="button" class="btn btn-outline" onclick="setFunding(50)">مناصفة 50/50</button>
+                <button type="button" class="btn btn-outline" onclick="setFunding(100)">أنت 100%</button>
+              </div>
+              <div class="funding-egp">
+                <span>تمويل <span class="dyn-me">أنت</span>: <strong id="myFundedEgp" class="me-text">0 ج.م</strong></span>
+                <span>تمويل <span class="dyn-partner">الشريك</span>: <strong id="partnerFundedEgp" class="partner-text">75,000 ج.م</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pillar 3: Execution & Supervision -->
+          <div class="pillar-block">
+            <div class="pillar-head">
+              <span class="pillar-title">3. التنفيذ والإشراف</span>
+              <span class="weight-pill" id="pillExecW">40% من الربح</span>
+            </div>
+            <div class="exec-list">
+              <label class="exec-option" id="execCard_me_full">
+                <span class="exec-left">
+                  <input type="radio" name="execRole" value="me_full" checked />
+                  <span>تنفيذ وإشراف كامل منك</span>
+                </span>
+                <span class="exec-right me-text">100% لك</span>
+              </label>
+              <label class="exec-option" id="execCard_shared_my_team">
+                <span class="exec-left">
+                  <input type="radio" name="execRole" value="shared_my_team" />
+                  <span>إشراف مشترك ورجالتك</span>
+                </span>
+                <span class="exec-right">75% لك / 25% له</span>
+              </label>
+              <label class="exec-option" id="execCard_shared_partner_team">
+                <span class="exec-left">
+                  <input type="radio" name="execRole" value="shared_partner_team" />
+                  <span>إشراف مشترك ورجالة الشريك</span>
+                </span>
+                <span class="exec-right">25% لك / 75% له</span>
+              </label>
+              <label class="exec-option" id="execCard_partner_full">
+                <span class="exec-left">
+                  <input type="radio" name="execRole" value="partner_full" />
+                  <span>تنفيذ وإشراف كامل من الشريك</span>
+                </span>
+                <span class="exec-right partner-text">100% له</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Collapsible Weights Customization -->
+          <div class="pillar-block">
+            <button type="button" class="collapse-toggle" onclick="toggleWeights()">
+              <span>تخصيص الأوزان الأساسية (20 / 40 / 40)</span>
+              <svg id="weightsArrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s;">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div id="weightsPanel" class="weights-panel">
+              <div class="form-grid-3">
+                <div class="field" style="margin-bottom: 0;">
+                  <label for="wClient">العميل (%)</label>
+                  <input type="number" id="wClient" class="input text-center" value="20" min="0" max="100" />
+                </div>
+                <div class="field" style="margin-bottom: 0;">
+                  <label for="wGoods">البضاعة (%)</label>
+                  <input type="number" id="wGoods" class="input text-center" value="40" min="0" max="100" />
+                </div>
+                <div class="field" style="margin-bottom: 0;">
+                  <label for="wExec">التنفيذ (%)</label>
+                  <input type="number" id="wExec" class="input text-center" value="40" min="0" max="100" />
+                </div>
+              </div>
+              <div id="weightsError" class="weights-error">
+                مجموع الأوزان يجب أن يساوي 100% (المجموع الحالي: <span id="weightsSumVal">100</span>%)
+              </div>
+              <button type="button" class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="resetWeights()">
+                استعادة الأوزان الافتراضية (20 / 40 / 40)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left Column: Live Results -->
+      <div class="col-stack">
+
+        <!-- Loss / Break-even Alert -->
+        <div id="lossBanner" class="alert-danger">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <div>
+            <div style="font-weight: 800; font-size: 0.92rem;" id="lossTitle">تنبيه: لا يوجد صافي ربح للتوزيع!</div>
+            <div style="font-size: 0.82rem; margin-top: 2px;" id="lossDesc"></div>
+          </div>
+        </div>
+
+        <!-- Summary KPI Cards -->
+        <div class="kpi-banner">
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي قيمة العقد</div>
+              <div class="kpi-val" id="kpiContract">120,000 ج.م</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي التكاليف المباشرة</div>
+              <div class="kpi-val" id="kpiCosts">85,000 ج.م</div>
+            </div>
+            <div class="kpi-box highlight">
+              <div class="kpi-label">صافي الربح الكلي</div>
+              <div class="kpi-val" id="kpiNetProfit">35,000 ج.م</div>
+              <div class="kpi-sub">هامش الربح: <span id="kpiMargin">29.2%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Prominent Party Profit Cards -->
+        <div class="party-grid">
+          <div class="party-card me-card">
+            <div class="party-head">
+              <span class="party-name me-text">نصيب <span class="dyn-me">أنت</span></span>
+              <span class="pct-badge pct-me" id="myPctBadge">40%</span>
+            </div>
+            <div class="party-amount"><span id="myProfitVal">14,000</span> <small>ج.م</small></div>
+            <div class="party-breakdown">
+              <div class="party-breakdown-row"><span>ركن العميل:</span><strong id="myCardClient">0 ج.م</strong></div>
+              <div class="party-breakdown-row"><span>ركن تمويل البضاعة:</span><strong id="myCardGoods">0 ج.م</strong></div>
+              <div class="party-breakdown-row"><span>ركن التنفيذ والإشراف:</span><strong id="myCardExec">14,000 ج.م</strong></div>
+            </div>
+          </div>
+
+          <div class="party-card partner-card">
+            <div class="party-head">
+              <span class="party-name partner-text">نصيب <span class="dyn-partner">الشريك</span></span>
+              <span class="pct-badge pct-partner" id="partnerPctBadge">60%</span>
+            </div>
+            <div class="party-amount"><span id="partnerProfitVal">21,000</span> <small>ج.م</small></div>
+            <div class="party-breakdown">
+              <div class="party-breakdown-row"><span>ركن العميل:</span><strong id="partnerCardClient">7,000 ج.م</strong></div>
+              <div class="party-breakdown-row"><span>ركن تمويل البضاعة:</span><strong id="partnerCardGoods">14,000 ج.م</strong></div>
+              <div class="party-breakdown-row"><span>ركن التنفيذ والإشراف:</span><strong id="partnerCardExec">0 ج.م</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visuals: Pure SVG Donut + Stacked Bars -->
+        <div class="card">
+          <div class="visuals-grid">
+            <div class="donut-wrap">
+              <svg viewBox="0 0 120 120" width="150" height="150" style="transform: rotate(-90deg);">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#e2e8f0" stroke-width="16"></circle>
+                <circle id="donutPartner" cx="60" cy="60" r="46" fill="none" stroke="#2563eb" stroke-width="16" stroke-dasharray="289.03" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.35s ease;"></circle>
+                <circle id="donutMe" cx="60" cy="60" r="46" fill="none" stroke="#059669" stroke-width="16" stroke-dasharray="289.03" stroke-dashoffset="173.42" style="transition: stroke-dashoffset 0.35s ease;"></circle>
+              </svg>
+              <div class="donut-center">
+                <span>صافي الربح</span>
+                <strong id="donutCenterVal">35,000</strong>
+              </div>
+            </div>
+
+            <div>
+              <div class="bar-block">
+                <div class="bar-labels">
+                  <span class="me-text"><span class="dyn-me">أنت</span> (<span id="barMyPct">40%</span>)</span>
+                  <span class="partner-text"><span class="dyn-partner">الشريك</span> (<span id="barPartnerPct">60%</span>)</span>
+                </div>
+                <div class="stacked-bar">
+                  <div id="segProfitMe" class="bar-seg seg-me" style="width: 40%;"></div>
+                  <div id="segProfitPartner" class="bar-seg seg-partner" style="width: 60%;"></div>
+                </div>
+              </div>
+
+              <div class="bar-block">
+                <div class="bar-labels">
+                  <span style="color: var(--text-muted);">توزيع إجمالي العقد</span>
+                  <span style="color: var(--text);" id="barContractTotal">120,000 ج.م</span>
+                </div>
+                <div class="stacked-bar">
+                  <div id="segContractCost" class="bar-seg seg-cost" style="width: 70.8%;"></div>
+                  <div id="segContractMe" class="bar-seg seg-me" style="width: 11.7%;"></div>
+                  <div id="segContractPartner" class="bar-seg seg-partner" style="width: 17.5%;"></div>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-item"><span class="dot" style="background: #64748b;"></span>تكاليف مباشرة</span>
+                  <span class="legend-item"><span class="dot" style="background: #059669;"></span>ربح <span class="dyn-me">أنت</span></span>
+                  <span class="legend-item"><span class="dot" style="background: #2563eb;"></span>ربح <span class="dyn-partner">الشريك</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pillar-by-Pillar Breakdown Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">جدول تفصيل توزيع الأركان</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الركن</th>
+                  <th class="text-center">الوزن</th>
+                  <th class="me-text">نصيب <span class="dyn-me">أنت</span></th>
+                  <th class="partner-text">نصيب <span class="dyn-partner">الشريك</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>العميل والتعاقد</strong></td>
+                  <td class="text-center" id="tblWClient">20%</td>
+                  <td class="me-text" id="tblMeClient">0 ج.م (0%)</td>
+                  <td class="partner-text" id="tblPartnerClient">7,000 ج.م (20%)</td>
+                </tr>
+                <tr>
+                  <td><strong>تمويل البضاعة</strong></td>
+                  <td class="text-center" id="tblWGoods">40%</td>
+                  <td class="me-text" id="tblMeGoods">0 ج.م (0%)</td>
+                  <td class="partner-text" id="tblPartnerGoods">14,000 ج.م (40%)</td>
+                </tr>
+                <tr>
+                  <td><strong>التنفيذ والإشراف</strong></td>
+                  <td class="text-center" id="tblWExec">40%</td>
+                  <td class="me-text" id="tblMeExec">14,000 ج.م (40%)</td>
+                  <td class="partner-text" id="tblPartnerExec">0 ج.م (0%)</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>الإجمالي</td>
+                  <td class="text-center" id="tblWTotal">100%</td>
+                  <td class="me-text" id="tblMeTotal">14,000 ج.م (40%)</td>
+                  <td class="partner-text" id="tblPartnerTotal">21,000 ج.م (60%)</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Cash Flow & Settlement Summary -->
+        <div class="settlement-card">
+          <h3 class="card-title" style="color: #92400e; font-size: 0.96rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            ملخص استرداد التكاليف والتسوية المالية (من تحصيل العميل)
+          </h3>
+
+          <div class="settlement-grid">
+            <div class="settlement-box">
+              <h4 class="me-text">مستحقات <span class="dyn-me">أنت</span></h4>
+              <div class="settle-row"><span>استرداد تمويل البضاعة:</span><strong id="settleMeGoods">0 ج.م</strong></div>
+              <div class="settle-row"><span>استرداد يوميات ومصاريف:</span><strong id="settleMeCosts">10,000 ج.م</strong></div>
+              <div class="settle-row"><span>+ نصيب صافي الربح:</span><strong id="settleMeProfit" class="me-text">14,000 ج.م</strong></div>
+              <div class="settle-total"><span>إجمالي المستحق لك:</span><span id="settleMeTotal" class="me-text">24,000 ج.م</span></div>
+            </div>
+
+            <div class="settlement-box">
+              <h4 class="partner-text">مستحقات <span class="dyn-partner">الشريك</span></h4>
+              <div class="settle-row"><span>استرداد تمويل البضاعة:</span><strong id="settlePartnerGoods">75,000 ج.م</strong></div>
+              <div class="settle-row"><span>استرداد يوميات ومصاريف:</span><strong id="settlePartnerCosts">0 ج.م</strong></div>
+              <div class="settle-row"><span>+ نصيب صافي الربح:</span><strong id="settlePartnerProfit" class="partner-text">21,000 ج.م</strong></div>
+              <div class="settle-total"><span>إجمالي المستحق له:</span><span id="settlePartnerTotal" class="partner-text">96,000 ج.م</span></div>
+            </div>
+          </div>
+
+          <div class="settlement-foot">
+            <span>مخصص الضرائب والفاتورة: <strong id="settleTaxReserve">0 ج.م</strong></span>
+            <span>إجمالي التسوية (= قيمة العقد): <strong id="settleGrandTotal">120,000 ج.م</strong></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastText">تم نسخ الملخص بنجاح!</span>
+  </div>
+
+  <script>
+    (function () {
+      var taxMode = 'amount';
+      var CIRCUMFERENCE = 2 * Math.PI * 46; // 289.0265
+
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      function num(val) {
+        var n = parseFloat(val);
+        return isNaN(n) || n < 0 ? 0 : n;
+      }
+
+      function fmt(n) {
+        if (isNaN(n)) return '0';
+        return Math.round(n).toLocaleString('en-US');
+      }
+
+      function fmtPct(n) {
+        if (isNaN(n)) return '0%';
+        return (Math.round(n * 10) / 10) + '%';
+      }
+
+      function getChecked(name) {
+        var node = document.querySelector('input[name="' + name + '"]:checked');
+        return node ? node.value : '';
+      }
+
+      function splitByPayer(amount, payer) {
+        if (payer === 'me') return { me: amount, partner: 0 };
+        if (payer === 'partner') return { me: 0, partner: amount };
+        return { me: amount / 2, partner: amount / 2 };
+      }
+
+      window.setTaxMode = function (mode) {
+        taxMode = mode;
+        el('taxBtnAmount').classList.toggle('active', mode === 'amount');
+        el('taxBtnPercent').classList.toggle('active', mode === 'percent');
+        el('taxAmountWrap').classList.toggle('hidden', mode !== 'amount');
+        el('taxPercentWrap').classList.toggle('hidden', mode !== 'percent');
+        calculate();
+      };
+
+      window.setQuickTax = function (pct) {
+        el('taxPercentInput').value = pct;
+        calculate();
+      };
+
+      window.setFunding = function (pct) {
+        el('myFundingSlider').value = pct;
+        calculate();
+      };
+
+      window.toggleWeights = function () {
+        var panel = el('weightsPanel');
+        var arrow = el('weightsArrow');
+        var isOpen = panel.classList.toggle('open');
+        arrow.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      };
+
+      window.resetWeights = function () {
+        el('wClient').value = 20;
+        el('wGoods').value = 40;
+        el('wExec').value = 40;
+        calculate();
+      };
+
+      window.applyPreset = function (id) {
+        el('wClient').value = 20;
+        el('wGoods').value = 40;
+        el('wExec').value = 40;
+
+        var partnerClientRadio = document.querySelector('input[name="clientRole"][value="partner"]');
+        if (partnerClientRadio) partnerClientRadio.checked = true;
+
+        if (id === 1) {
+          el('myFundingSlider').value = 0;
+          document.querySelector('input[name="execRole"][value="me_full"]').checked = true;
+        } else if (id === 2) {
+          el('myFundingSlider').value = 0;
+          document.querySelector('input[name="execRole"][value="shared_my_team"]').checked = true;
+        } else if (id === 3) {
+          el('myFundingSlider').value = 50;
+          document.querySelector('input[name="execRole"][value="me_full"]').checked = true;
+        } else if (id === 4) {
+          el('myFundingSlider').value = 50;
+          document.querySelector('input[name="execRole"][value="shared_my_team"]').checked = true;
+        }
+
+        var cards = document.querySelectorAll('.preset-card');
+        for (var i = 0; i < cards.length; i++) {
+          cards[i].classList.remove('active');
+        }
+        var activeCard = el('preset-' + id);
+        if (activeCard) activeCard.classList.add('active');
+
+        calculate();
+      };
+
+      window.resetAll = function () {
+        el('projectName').value = 'مشروع توريد وتركيب';
+        el('myName').value = 'أنت';
+        el('partnerName').value = 'الشريك';
+        el('contractValue').value = 120000;
+        el('goodsCost').value = 75000;
+        el('laborCost').value = 8000;
+        el('laborPayer').value = 'me';
+        el('expensesCost').value = 2000;
+        el('expensesPayer').value = 'me';
+        el('taxAmountInput').value = 0;
+        el('taxPercentInput').value = 0;
+        setTaxMode('amount');
+        applyPreset(1);
+      };
+
+      function updateDynamicNames(myName, partnerName) {
+        var meNodes = document.querySelectorAll('.dyn-me');
+        for (var i = 0; i < meNodes.length; i++) meNodes[i].textContent = myName;
+
+        var pNodes = document.querySelectorAll('.dyn-partner');
+        for (var j = 0; j < pNodes.length; j++) pNodes[j].textContent = partnerName;
+
+        el('lblClientMe').textContent = myName;
+        el('lblClientPartner').textContent = partnerName;
+      }
+
+      function highlightExecCards(execRole) {
+        var map = ['me_full', 'shared_my_team', 'shared_partner_team', 'partner_full'];
+        for (var i = 0; i < map.length; i++) {
+          var card = el('execCard_' + map[i]);
+          if (!card) continue;
+          card.classList.remove('selected-me', 'selected-partner');
+          if (map[i] === execRole) {
+            if (execRole === 'me_full' || execRole === 'shared_my_team') {
+              card.classList.add('selected-me');
+            } else {
+              card.classList.add('selected-partner');
+            }
+          }
+        }
+      }
+
+      function calculate() {
+        var projName = (el('projectName').value || '').trim() || 'مشروع توريد وتركيب';
+        var myName = (el('myName').value || '').trim() || 'أنت';
+        var partnerName = (el('partnerName').value || '').trim() || 'الشريك';
+        updateDynamicNames(myName, partnerName);
+
+        var contract = num(el('contractValue').value);
+        var goods = num(el('goodsCost').value);
+        var labor = num(el('laborCost').value);
+        var expenses = num(el('expensesCost').value);
+        var laborPayer = el('laborPayer').value;
+        var expensesPayer = el('expensesPayer').value;
+
+        var taxes = 0;
+        if (taxMode === 'amount') {
+          taxes = num(el('taxAmountInput').value);
+        } else {
+          var taxPct = num(el('taxPercentInput').value);
+          taxes = contract * (taxPct / 100);
+          el('computedTaxPreview').textContent = fmt(taxes) + ' ج.م';
+        }
+
+        var totalCosts = goods + labor + expenses + taxes;
+        var netProfit = contract - totalCosts;
+        var margin = contract > 0 ? (netProfit / contract) * 100 : 0;
+
+        // Loss / Break-even alert
+        var lossBanner = el('lossBanner');
+        if (netProfit <= 0) {
+          lossBanner.classList.add('show');
+          if (netProfit < 0) {
+            el('lossTitle').textContent = 'تنبيه: التكاليف المباشرة أكبر من قيمة العقد!';
+            el('lossDesc').textContent = 'المشروع يحقق خسارة صافية قدرها ' + fmt(Math.abs(netProfit)) + ' ج.م. يرجى مراجعة التسعير أو التكاليف.';
+          } else {
+            el('lossTitle').textContent = 'تنبيه: نقطة تعادل (صافي الربح = 0 ج.م)';
+            el('lossDesc').textContent = 'إجمالي التكاليف المباشرة يساوي قيمة العقد تماماً ولا يوجد ربح للتوزيع.';
+          }
+        } else {
+          lossBanner.classList.remove('show');
+        }
+
+        // Weights
+        var wClient = num(el('wClient').value);
+        var wGoods = num(el('wGoods').value);
+        var wExec = num(el('wExec').value);
+        var wSum = wClient + wGoods + wExec;
+
+        if (Math.abs(wSum - 100) > 0.01) {
+          el('weightsError').style.display = 'block';
+          el('weightsSumVal').textContent = wSum;
+        } else {
+          el('weightsError').style.display = 'none';
+        }
+
+        var subtitleTxt = 'نظام الوعاء الواحد (' + wClient + '% عميل • ' + wGoods + '% بضاعة • ' + wExec + '% تنفيذ وإشراف)';
+        el('headerSubtitle').textContent = subtitleTxt;
+        el('printSubtitle').textContent = subtitleTxt;
+        el('pillClientW').textContent = wClient + '% من الربح';
+        el('pillGoodsW').textContent = wGoods + '% من الربح';
+        el('pillExecW').textContent = wExec + '% من الربح';
+
+        // Pillar 1: Client
+        var clientRole = getChecked('clientRole');
+        var myClientRatio = clientRole === 'me' ? 1 : (clientRole === 'shared' ? 0.5 : 0);
+        var partnerClientRatio = 1 - myClientRatio;
+
+        // Pillar 2: Goods Funding
+        var myFundPct = num(el('myFundingSlider').value);
+        if (myFundPct > 100) myFundPct = 100;
+        var partnerFundPct = 100 - myFundPct;
+        var myGoodsRatio = myFundPct / 100;
+        var partnerGoodsRatio = partnerFundPct / 100;
+
+        el('myFundingPct').textContent = myFundPct + '%';
+        el('partnerFundingPct').textContent = partnerFundPct + '%';
+        var myFundedEgp = goods * myGoodsRatio;
+        var partnerFundedEgp = goods * partnerGoodsRatio;
+        el('myFundedEgp').textContent = fmt(myFundedEgp) + ' ج.م';
+        el('partnerFundedEgp').textContent = fmt(partnerFundedEgp) + ' ج.م';
+
+        // Pillar 3: Execution
+        var execRole = getChecked('execRole');
+        highlightExecCards(execRole);
+        var myExecRatio = 1;
+        if (execRole === 'me_full') myExecRatio = 1;
+        else if (execRole === 'shared_my_team') myExecRatio = 0.75;
+        else if (execRole === 'shared_partner_team') myExecRatio = 0.25;
+        else if (execRole === 'partner_full') myExecRatio = 0;
+        var partnerExecRatio = 1 - myExecRatio;
+
+        // Normalize weights if user temporarily enters sum != 100
+        var norm = wSum > 0 ? (100 / wSum) : 0;
+        var myClientPct = wClient * myClientRatio * norm;
+        var partnerClientPct = wClient * partnerClientRatio * norm;
+
+        var myGoodsPct = wGoods * myGoodsRatio * norm;
+        var partnerGoodsPct = wGoods * partnerGoodsRatio * norm;
+
+        var myExecPct = wExec * myExecRatio * norm;
+        var partnerExecPct = wExec * partnerExecRatio * norm;
+
+        var myTotalPct = myClientPct + myGoodsPct + myExecPct;
+        var partnerTotalPct = partnerClientPct + partnerGoodsPct + partnerExecPct;
+
+        var myClientAmt = netProfit * (myClientPct / 100);
+        var partnerClientAmt = netProfit * (partnerClientPct / 100);
+        var myGoodsAmt = netProfit * (myGoodsPct / 100);
+        var partnerGoodsAmt = netProfit * (partnerGoodsPct / 100);
+        var myExecAmt = netProfit * (myExecPct / 100);
+        var partnerExecAmt = netProfit * (partnerExecPct / 100);
+
+        var myTotalAmt = myClientAmt + myGoodsAmt + myExecAmt;
+        var partnerTotalAmt = partnerClientAmt + partnerGoodsAmt + partnerExecAmt;
+
+        // KPI Banner
+        el('kpiContract').textContent = fmt(contract) + ' ج.م';
+        el('kpiCosts').textContent = fmt(totalCosts) + ' ج.م';
+        el('kpiNetProfit').textContent = fmt(netProfit) + ' ج.م';
+        el('kpiMargin').textContent = fmtPct(margin);
+
+        // Party Cards
+        el('myPctBadge').textContent = fmtPct(myTotalPct);
+        el('myProfitVal').textContent = fmt(myTotalAmt);
+        el('myCardClient').textContent = fmt(myClientAmt) + ' ج.م';
+        el('myCardGoods').textContent = fmt(myGoodsAmt) + ' ج.م';
+        el('myCardExec').textContent = fmt(myExecAmt) + ' ج.م';
+
+        el('partnerPctBadge').textContent = fmtPct(partnerTotalPct);
+        el('partnerProfitVal').textContent = fmt(partnerTotalAmt);
+        el('partnerCardClient').textContent = fmt(partnerClientAmt) + ' ج.م';
+        el('partnerCardGoods').textContent = fmt(partnerGoodsAmt) + ' ج.م';
+        el('partnerCardExec').textContent = fmt(partnerExecAmt) + ' ج.م';
+
+        // Donut Chart & Stacked Bars
+        el('donutCenterVal').textContent = fmt(netProfit);
+        var meOffset = CIRCUMFERENCE * (1 - (myTotalPct / 100));
+        el('donutMe').setAttribute('stroke-dasharray', CIRCUMFERENCE.toFixed(2));
+        el('donutMe').setAttribute('stroke-dashoffset', meOffset.toFixed(2));
+        el('donutPartner').setAttribute('stroke-dasharray', CIRCUMFERENCE.toFixed(2));
+        el('donutPartner').setAttribute('stroke-dashoffset', '0');
+
+        el('barMyPct').textContent = fmtPct(myTotalPct);
+        el('barPartnerPct').textContent = fmtPct(partnerTotalPct);
+        el('segProfitMe').style.width = myTotalPct + '%';
+        el('segProfitPartner').style.width = partnerTotalPct + '%';
+
+        el('barContractTotal').textContent = fmt(contract) + ' ج.م';
+        if (contract > 0 && netProfit >= 0) {
+          el('segContractCost').style.width = ((totalCosts / contract) * 100) + '%';
+          el('segContractMe').style.width = ((myTotalAmt / contract) * 100) + '%';
+          el('segContractPartner').style.width = ((partnerTotalAmt / contract) * 100) + '%';
+        } else {
+          el('segContractCost').style.width = '100%';
+          el('segContractMe').style.width = '0%';
+          el('segContractPartner').style.width = '0%';
+        }
+
+        // Breakdown Table
+        el('tblWClient').textContent = wClient + '%';
+        el('tblWGoods').textContent = wGoods + '%';
+        el('tblWExec').textContent = wExec + '%';
+        el('tblWTotal').textContent = wSum + '%';
+
+        el('tblMeClient').textContent = fmt(myClientAmt) + ' ج.م (' + fmtPct(myClientPct) + ')';
+        el('tblPartnerClient').textContent = fmt(partnerClientAmt) + ' ج.م (' + fmtPct(partnerClientPct) + ')';
+        el('tblMeGoods').textContent = fmt(myGoodsAmt) + ' ج.م (' + fmtPct(myGoodsPct) + ')';
+        el('tblPartnerGoods').textContent = fmt(partnerGoodsAmt) + ' ج.م (' + fmtPct(partnerGoodsPct) + ')';
+        el('tblMeExec').textContent = fmt(myExecAmt) + ' ج.م (' + fmtPct(myExecPct) + ')';
+        el('tblPartnerExec').textContent = fmt(partnerExecAmt) + ' ج.م (' + fmtPct(partnerExecPct) + ')';
+        el('tblMeTotal').textContent = fmt(myTotalAmt) + ' ج.م (' + fmtPct(myTotalPct) + ')';
+        el('tblPartnerTotal').textContent = fmt(partnerTotalAmt) + ' ج.م (' + fmtPct(partnerTotalPct) + ')';
+
+        // Settlement Summary
+        var laborSplit = splitByPayer(labor, laborPayer);
+        var expSplit = splitByPayer(expenses, expensesPayer);
+        var myDirectPaid = laborSplit.me + expSplit.me;
+        var partnerDirectPaid = laborSplit.partner + expSplit.partner;
+
+        var mySettlement = myFundedEgp + myDirectPaid + myTotalAmt;
+        var partnerSettlement = partnerFundedEgp + partnerDirectPaid + partnerTotalAmt;
+        var grandSettlement = mySettlement + partnerSettlement + taxes;
+
+        el('settleMeGoods').textContent = fmt(myFundedEgp) + ' ج.م';
+        el('settleMeCosts').textContent = fmt(myDirectPaid) + ' ج.م';
+        el('settleMeProfit').textContent = fmt(myTotalAmt) + ' ج.م';
+        el('settleMeTotal').textContent = fmt(mySettlement) + ' ج.م';
+
+        el('settlePartnerGoods').textContent = fmt(partnerFundedEgp) + ' ج.م';
+        el('settlePartnerCosts').textContent = fmt(partnerDirectPaid) + ' ج.م';
+        el('settlePartnerProfit').textContent = fmt(partnerTotalAmt) + ' ج.م';
+        el('settlePartnerTotal').textContent = fmt(partnerSettlement) + ' ج.م';
+
+        el('settleTaxReserve').textContent = fmt(taxes) + ' ج.م';
+        el('settleGrandTotal').textContent = fmt(grandSettlement) + ' ج.م';
+
+        // Print Header info
+        el('printProjectTitle').textContent = 'المشروع: ' + projName;
+        try {
+          el('printDate').textContent = new Date().toLocaleDateString('ar-EG', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+        } catch (e) {
+          el('printDate').textContent = new Date().toLocaleDateString();
+        }
+      }
+
+      function showToast(msg) {
+        var toast = el('toast');
+        el('toastText').textContent = msg;
+        toast.classList.add('show');
+        setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2800);
+      }
+
+      window.copyWhatsAppSummary = function () {
+        var projName = (el('projectName').value || '').trim() || 'مشروع توريد وتركيب';
+        var myName = (el('myName').value || '').trim() || 'أنت';
+        var partnerName = (el('partnerName').value || '').trim() || 'الشريك';
+
+        var lines = [
+          '📊 *ملخص حساب وتقاسم أرباح المشروع*',
+          '📌 *المشروع:* ' + projName,
+          '──────────────────',
+          '💰 *قيمة العقد:* ' + el('kpiContract').textContent,
+          '📉 *إجمالي التكاليف المباشرة:* ' + el('kpiCosts').textContent,
+          '✅ *صافي الربح الكلي:* ' + el('kpiNetProfit').textContent + ' (' + el('kpiMargin').textContent + ')',
+          '──────────────────',
+          '🤝 *توزيع صافي الربح (نظام الوعاء الواحد):*',
+          '🟢 *' + myName + ':* ' + el('myProfitVal').textContent + ' ج.م (' + el('myPctBadge').textContent + ')',
+          '🔵 *' + partnerName + ':* ' + el('partnerProfitVal').textContent + ' ج.م (' + el('partnerPctBadge').textContent + ')',
+          '──────────────────',
+          '💵 *التسوية النهائية (شامل استرداد التكاليف):*',
+          '• إجمالي مستحق ' + myName + ': ' + el('settleMeTotal').textContent,
+          '• إجمالي مستحق ' + partnerName + ': ' + el('settlePartnerTotal').textContent
+        ];
+
+        var taxVal = el('settleTaxReserve').textContent;
+        if (taxVal !== '0 ج.م') {
+          lines.push('• مخصص الضرائب والفاتورة: ' + taxVal);
+        }
+
+        var text = lines.join('\n');
+
+        // Fallback copy using temporary textarea (works reliably on file:// and iframes)
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(ta);
+
+        if (copied) {
+          showToast('تم نسخ الملخص بنجاح!');
+        } else {
+          showToast('تعذر النسخ التلقائي، يمكنك استخدام زر الطباعة.');
+        }
+      };
+
+      // Bind live events
+      var inputs = document.querySelectorAll('input, select');
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].addEventListener('input', calculate);
+        inputs[i].addEventListener('change', calculate);
+      }
+
+      // Initial render
+      calculate();
+    })();
+  </script>
+</body>
+</html>
